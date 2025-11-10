@@ -104,22 +104,13 @@ void Server::handleNewConnection() {
 // }
 
 void Server::cleanupClosedClients() {
-    // On parcourt _clients ; si closed on supprime client et le pollfd correspondant (_fds[index+1])
     for (size_t i = 0; i < _Clients.size(); ++i) {
         if (_Clients[i].getState() == CLOSED) {
             int fd = _Clients[i].getFd();
             std::cout << "Cleaning client fd " << fd << "." << std::endl;
-
-            // fermer la socket si elle n'est pas déjà fermée
             close(fd);
-
-            // enlever le pollfd correspondant : _fds[ i+1 ] (car _fds[0] = server)
             _fds.erase(_fds.begin() + (i + 1));
-
-            // enlever le client
             _Clients.erase(_Clients.begin() + i);
-
-            // réajuster l'index car on a supprimé un élément
             --i;
         }
     }
