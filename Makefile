@@ -2,7 +2,8 @@ C++ := c++ -std=c++98
 RM := rm -rf
 NAME := program
 SRCS := main.cpp \
-		server.cpp
+		Server.cpp \
+		Client.cpp
 SRC_DIR := src/
 SRC := $(addprefix $(SRC_DIR), $(SRCS))
 OBJ := $(SRC:.cpp=.o)

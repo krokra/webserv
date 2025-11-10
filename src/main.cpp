@@ -1,4 +1,4 @@
-#include "../inc/server.hpp"
+#include "../inc/Server.hpp"
 
 Server Serv;
 

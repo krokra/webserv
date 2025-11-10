@@ -11,10 +11,13 @@
 #include <vector>
 #include <stdlib.h>
 
+#include "Client.hpp"
+
 class Server {
 	private:
 		int _serverSocket;
 		std::vector<pollfd> _fds;
+		std::vector<Client> _Clients;
 		bool _isRunning;
 		void handleNewConnection();
 		void handleClientData(size_t index);
@@ -24,6 +27,7 @@ class Server {
 		void init(int port);
 		void run();
 		void stop();
+		void cleanupClosedClients();
 };
 
 #endif
