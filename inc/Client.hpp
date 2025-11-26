@@ -11,6 +11,7 @@
 #include <vector>
 #include <stdlib.h>
 #include <cstring>
+#include "Request.hpp"
 
 enum ClientState {
 	CLOSED,

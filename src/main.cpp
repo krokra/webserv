@@ -9,7 +9,7 @@ void signal_handler(int signal) {
 
 int main() {
     signal(SIGINT, signal_handler);
-	Serv.init(2323);
+	Serv.init();
 	Serv.run();
     return (0);
 }

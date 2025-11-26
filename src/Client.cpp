@@ -7,23 +7,19 @@ Client::Client(int fd) : _fd(fd), _state(READING) {
 Client::~Client() {};
 
 void Client::readData() {
-	std::memset(readBuffer, 0, sizeof(readBuffer));
-	int bytesRead = read(_fd, readBuffer, sizeof(readBuffer));
-	if (bytesRead <= 0) {
-		std::cout << "Client disconnected: " << _fd << std::endl;
-		close(_fd);
+	Request request;
+	if (!request.readRequest(_fd, readBuffer)) {
 		_state = CLOSED;
+		close(_fd);
 		return ;
 	}
-	std::string request(readBuffer);
-	std::string firstLine = request.substr(0, request.find("\r\n"));
-	if (firstLine.find(" ") == std::string::npos)
-    	return;
-	std::string path = firstLine.substr(firstLine.find(" ") + 1);
-	path = path.substr(0, path.find(" "));
-	if (path == "/")
-		path = "/index.html";
-	std::string filename = "." + path;
+	if (request.hasFullHeader()) {
+		_state = READY;
+	}
+	request.parseRequest();
+	std::cout << "----- Received Request -----" << std::endl;
+	request.printRequest();
+	std::string filename = "." + request.getPath();
 	std::ifstream fileToSend(filename.c_str());
 	std::string fileResponse;
 	if (fileToSend.is_open()) {

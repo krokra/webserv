@@ -12,9 +12,12 @@
 #include <stdlib.h>
 
 #include "Client.hpp"
+#include "Request.hpp"
+#include "ServerConfig.hpp"
 
 class Server {
 	private:
+		ServerConfig _sConfig;
 		int _serverSocket;
 		std::vector<pollfd> _fds;
 		std::vector<Client> _Clients;
@@ -24,10 +27,12 @@ class Server {
 	public:
 		Server();
 		~Server();
-		void init(int port);
+		void init();
 		void run();
 		void stop();
 		void cleanupClosedClients();
+		int getServerPort() const { return _sConfig.port;}
+		std::string getServerHost() const { return _sConfig.host; }
 };
 
 #endif

@@ -7,7 +7,7 @@ Server::~Server() {
 		close(_serverSocket);
 }
 
-void Server::init(int port) {
+void Server::init() {
 	_serverSocket = socket(AF_INET, SOCK_STREAM, 0);
 	if (_serverSocket < 0) {
 		perror("socket");
@@ -15,7 +15,7 @@ void Server::init(int port) {
 	}
 	int opt = 1;
 	setsockopt(_serverSocket, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
-	sockaddr_in serverAddr = {AF_INET, htons(port), INADDR_ANY};
+	sockaddr_in serverAddr = {AF_INET, htons(getServerPort()), INADDR_ANY};
 	if (bind(_serverSocket, (sockaddr*)&serverAddr, sizeof(serverAddr)) < 0) {
 		perror("bind");
 		exit(1);
@@ -29,10 +29,8 @@ void Server::init(int port) {
 	pfd.events = POLLIN;
 	pfd.revents = 0;
 	_fds.push_back(pfd);
-
 	_isRunning = true;
-
-	std::cout << "Server is running and listening on port " << port << std::endl;
+	std::cout << "Server is running and listening on port " << getServerPort() << std::endl;
 }
 
 void Server::run() {

@@ -3,7 +3,8 @@ RM := rm -rf
 NAME := program
 SRCS := main.cpp \
 		Server.cpp \
-		Client.cpp
+		Client.cpp \
+		Request.cpp
 SRC_DIR := src/
 SRC := $(addprefix $(SRC_DIR), $(SRCS))
 OBJ := $(SRC:.cpp=.o)
