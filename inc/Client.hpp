@@ -25,7 +25,7 @@ class Client {
 		char readBuffer[1024];
 		std::string writeBuffer;
 		ClientState _state;
-
+		Request _request;
 	public:
 		Client(int fd);
 		~Client();

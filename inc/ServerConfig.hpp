@@ -4,14 +4,13 @@
 #include <string>
 #include <vector>
 #include <map>
-
-class LocationConfig;
+#include "LocationConfig.hpp"
 
 class ServerConfig {
 public:
     // listen
     std::string host;                      // "127.0.0.1"
-    int         port;                      // 8080
+    int         port = 8080;                      // 8080
 
     // server_name
     std::vector<std::string> server_name;  // e.g. {"mysite.local", "www.mysite.local"}

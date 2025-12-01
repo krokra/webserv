@@ -71,36 +71,6 @@ void Server::handleNewConnection() {
 
 }
 
-// void Server::handleClientData(size_t index) {
-// 	char buffer[1024] = {0};
-// 	int bytesRead = read(_fds[index].fd, buffer, sizeof(buffer));
-// 	if (bytesRead <= 0) {
-// 		std::cout << "Client disconnected: " << _fds[index].fd << std::endl;
-// 		close(_fds[index].fd);
-// 		_fds.erase(_fds.begin() + index);
-// 		return ;
-// 	}
-// 	std::string request(buffer);
-// 	std::string first_line = request.substr(0, request.find("\r\n"));
-// 	std::string path = first_line.substr(first_line.find(" ") + 1);
-// 	path = path.substr(0, path.find(" "));
-// 	if (path == "/")
-// 		path = "/index.html";
-// 	std::string filename = "." + path;
-// 	std::ifstream fileToSend(filename.c_str());
-// 	std::string fileResponse;
-// 	if (fileToSend.is_open()) {
-// 		std::string fileContent((std::istreambuf_iterator<char>(fileToSend)), std::istreambuf_iterator<char>());
-// 		fileResponse = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n" + fileContent;
-// 	} else {
-// 		fileResponse = "HTTP/1.1 404 Not Found\r\nContent-Type: text/html\r\n\r\n<h1>404 Not Found</h1>";
-// 	}
-// 	send(_fds[index].fd, fileResponse.c_str(), fileResponse.size(), 0);
-//     std::cout << "Read from client socket : " << buffer << std::endl;
-//     close(_fds[index].fd);
-// 	_fds.erase(_fds.begin() + index);
-// }
-
 void Server::cleanupClosedClients() {
     for (size_t i = 0; i < _Clients.size(); ++i) {
         if (_Clients[i].getState() == CLOSED) {

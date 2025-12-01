@@ -1,25 +1,58 @@
 #include "../inc/Client.hpp"
 
-Client::Client(int fd) : _fd(fd), _state(READING) {
+Client::Client(int fd) : _fd(fd), _state(READING), _request() {
 	std::memset(readBuffer, 0, sizeof(readBuffer));
 }
 
 Client::~Client() {};
 
 void Client::readData() {
-	Request request;
-	if (!request.readRequest(_fd, readBuffer)) {
+	//reading and storing request
+	if (!_request.readRequest(_fd, readBuffer)) {
 		_state = CLOSED;
 		close(_fd);
 		return ;
 	}
-	if (request.hasFullHeader()) {
-		_state = READY;
+	//wait for full request header before parsing
+	if (!_request.hasFullHeader()) {
+		return ;
 	}
-	request.parseRequest();
+	//parsing request
+	if (_request.getHeadersDone() == false) {
+		if (!_request.parseRequest()) {
+			_state = CLOSED;
+			close(_fd);
+			return ;
+		}
+		//making sure request is valid
+		if (!_request.requestValidation()) {
+    	std::cerr << "requestValidation FAILED for fd " << _fd << std::endl;
+    	std::cerr << "  method: " << _request.getMethod() << std::endl;
+    	std::cerr << "  path: " << _request.getPath() << std::endl;
+    	std::cerr << "  version: " << _request.getHttpVersion() << std::endl;
+    	std::cerr << "  headers:\n";
+    	for (std::multimap<std::string, std::string>::const_iterator it = _request.getHeaders().begin();
+         	it != _request.getHeaders().end(); ++it)
+    	{
+        	std::cerr << "    " << it->first << ": " << it->second << std::endl;
+    	}
+    	_state = CLOSED;
+    	close(_fd);
+    	return;
+		}
+	}
+	//storing body if present
+	if (_request.hasBody()) {
+		_request.extractBody();
+		if (!_request.isBodyComplete()) {
+			return ;
+		}
+	}
+	// respond to client, to be moved to a Response class later
+	_state = READY;
 	std::cout << "----- Received Request -----" << std::endl;
-	request.printRequest();
-	std::string filename = "." + request.getPath();
+	_request.printRequest();
+	std::string filename = "." + _request.getPath();
 	std::ifstream fileToSend(filename.c_str());
 	std::string fileResponse;
 	if (fileToSend.is_open()) {
